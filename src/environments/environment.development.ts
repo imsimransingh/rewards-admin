@@ -6,5 +6,5 @@
  */
 export const environment = {
   production: false,
-  apiBaseUrl: 'http://localhost:3000/api',
+  apiBaseUrl: 'http://localhost:3031/api',
 };
