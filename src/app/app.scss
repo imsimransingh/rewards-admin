@@ -1,0 +1,32 @@
+.shell {
+  height: 100%;
+}
+
+.shell__sidenav {
+  width: 240px;
+}
+
+.shell__sidenav-header {
+  font-size: 1.1rem;
+}
+
+.shell__nav-link--active {
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.shell__toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.shell__title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.shell__main {
+  padding: 24px;
+}
