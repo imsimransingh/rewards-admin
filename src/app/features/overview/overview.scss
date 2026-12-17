@@ -1,0 +1,22 @@
+.chart {
+  gap: 0;
+  padding-top: 14px;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+
+  .ra-bar {
+    width: 90px;
+  }
+}
+
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+}

@@ -1,0 +1,283 @@
+<div class="ra-page">
+  <ra-page-header
+    title="Points"
+    purpose="Who is engaged, what earns points, and how the programs are set up."
+  >
+    <button
+      type="button"
+      raButton
+      variant="secondary"
+      (click)="data.refresh()"
+      [disabled]="data.loading()"
+    >
+      <ra-icon name="refresh-cw" [size]="15" />
+      Refresh
+    </button>
+    <button
+      type="button"
+      raButton
+      variant="primary"
+      disabled
+      title="Rule editor is next in the build order"
+    >
+      <ra-icon name="plus" [size]="15" />
+      Add rule
+    </button>
+  </ra-page-header>
+
+  <div class="ra-kpis">
+    <div class="ra-card kpi">
+      <span class="kpi__label">Points issued</span>
+      <span class="kpi__value">{{ issued().month | pts }}</span>
+      <span
+        class="kpi__delta"
+        [class.up]="(issued().delta ?? 0) > 0"
+        [class.down]="(issued().delta ?? 0) < 0"
+      >
+        @if (issued().delta !== null) {
+          {{ issued().delta! >= 0 ? '+' : '' }}{{ issued().delta }}% vs last month
+        } @else {
+          this month
+        }
+      </span>
+    </div>
+    <div class="ra-card kpi">
+      <span class="kpi__label">Members earning</span>
+      <span class="kpi__value">{{ earning().count | pts }}</span>
+      <span class="kpi__delta"
+        >{{ earning().pct }}% of members
+        <span class="faint">· {{ earning().total - earning().count }} not yet</span></span
+      >
+    </div>
+    <div class="ra-card kpi">
+      <span class="kpi__label">Avg per active member</span>
+      <span class="kpi__value">{{ avgPerActive() | pts }}</span>
+      <span class="kpi__delta"><span class="faint">pts this month</span></span>
+    </div>
+    <div class="ra-card kpi">
+      <span class="kpi__label">Points in wallets</span>
+      <span class="kpi__value">{{ held() | pts }}</span>
+      <span class="kpi__delta"><span class="faint">unredeemed, all programs</span></span>
+    </div>
+  </div>
+
+  <div class="ra-split">
+    <section class="ra-card">
+      <div class="ra-tabs">
+        <button type="button" aria-selected="true">Leaderboard</button>
+        <button
+          type="button"
+          aria-selected="false"
+          disabled
+          title="Org-wide ledger is next in the build order"
+        >
+          Ledger
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="ra-filter-tabs">
+          <button
+            type="button"
+            [attr.aria-pressed]="period() === 'month'"
+            (click)="period.set('month')"
+          >
+            This month<span class="count">{{ earning().count }}</span>
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="period() === 'all'"
+            (click)="period.set('all')"
+          >
+            All time<span class="count">{{ earning().total }}</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          raButton
+          variant="lime"
+          disabled
+          title="Member app publishing is next in the build order"
+        >
+          <ra-icon name="send" [size]="15" />
+          Publish to app
+        </button>
+      </div>
+      <div class="ra-table-wrap">
+        <table class="ra-table" aria-label="Leaderboard">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Member</th>
+              <th>Program</th>
+              <th class="right">This month</th>
+              <th class="right">Balance</th>
+              <th>Streak</th>
+              <th>Trend</th>
+              <th><span class="ra-visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (data.loading() && leaderboard().length === 0) {
+              @for (i of [1, 2, 3, 4]; track i) {
+                <tr>
+                  <td colspan="8"><span class="ra-skeleton"></span></td>
+                </tr>
+              }
+            } @else if (leaderboard().length === 0) {
+              <tr>
+                <td colspan="8">
+                  <ra-empty
+                    icon="coins"
+                    title="No members yet"
+                    body="The leaderboard fills in as members earn points."
+                  />
+                </td>
+              </tr>
+            }
+            @for (row of leaderboard(); track row.member.id; let i = $index) {
+              <tr>
+                <td class="rank">
+                  <span class="ra-rank" [class.top]="i < 3">{{ i + 1 }}</span>
+                </td>
+                <td>
+                  <div class="member">
+                    <ra-avatar [name]="row.name" [size]="32" />
+                    <a class="member__name" [routerLink]="['/members', row.member.id]">{{
+                      row.name
+                    }}</a>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="ra-chip"
+                    [class.ra-chip--gold]="
+                      row.member.pointAccounts[0]?.program?.name === 'VIP Club'
+                    "
+                  >
+                    {{ row.member.pointAccounts[0]?.program?.name || 'Not enrolled' }}
+                  </span>
+                  @if (row.member.pointAccounts.length > 1) {
+                    <span class="faint"> +{{ row.member.pointAccounts.length - 1 }}</span>
+                  }
+                </td>
+                <td class="right">
+                  <strong>{{ row.thisMonth | pts }}</strong> <span class="faint">pts</span>
+                </td>
+                <td class="right ra-muted">{{ row.total | pts }}</td>
+                <td>
+                  @if (row.streak > 0) {
+                    <span class="streak"
+                      ><ra-icon name="zap" [size]="13" /> {{ row.streak }} wk{{
+                        row.streak === 1 ? '' : 's'
+                      }}</span
+                    >
+                  } @else {
+                    <span class="faint">—</span>
+                  }
+                </td>
+                <td>
+                  @if (row.trend === 'up') {
+                    <span class="ra-success-text"><ra-icon name="trending-up" [size]="16" /></span>
+                  } @else if (row.trend === 'down') {
+                    <span class="ra-danger-text"><ra-icon name="trending-down" [size]="16" /></span>
+                  } @else {
+                    <span class="faint">—</span>
+                  }
+                </td>
+                <td>
+                  <a
+                    raButton
+                    variant="secondary"
+                    size="icon-sm"
+                    [routerLink]="['/members', row.member.id]"
+                    [queryParams]="{ award: 1 }"
+                    [attr.aria-label]="'Award points to ' + row.name"
+                    title="Award points"
+                  >
+                    <ra-icon name="award" [size]="15" />
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="ra-stack">
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Earning rules</div>
+            <div class="ra-card__subtitle">Switch off any rule without deleting it</div>
+          </div>
+        </div>
+        <div class="ra-card__list">
+          @if (rulesLoading()) {
+            <div class="ra-list-row"><span class="ra-skeleton"></span></div>
+          }
+          @for (r of rules(); track r.id) {
+            <div class="ra-list-row">
+              <span class="ra-icon-tile ra-icon-tile--sm ra-icon-tile--gold"
+                ><ra-icon name="zap" [size]="15"
+              /></span>
+              <div class="ra-list-text">
+                <span class="title">{{ r.name }}</span>
+                <span class="sub">{{ ruleSummary(r) }}</span>
+              </div>
+              <span class="ra-num">+{{ r.points }}</span>
+              <button
+                type="button"
+                class="ra-toggle"
+                role="switch"
+                [attr.aria-checked]="r.status === 'ACTIVE'"
+                [attr.aria-label]="(r.status === 'ACTIVE' ? 'Switch off ' : 'Switch on ') + r.name"
+                [disabled]="!canEditRules() || togglingRule() === r.id"
+                (click)="toggleRule(r)"
+              ></button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Programs</div>
+            <div class="ra-card__subtitle">Members enrolled per program</div>
+          </div>
+        </div>
+        <div class="ra-card__body programs">
+          @for (p of programShare(); track p.program.id) {
+            <div class="program">
+              <div class="program__head">
+                <span
+                  ><strong>{{ p.program.name }}</strong>
+                  <span class="faint"
+                    >·
+                    {{
+                      p.program.pointsExpiryDays
+                        ? 'expires after ' + p.program.pointsExpiryDays + ' days'
+                        : 'never expires'
+                    }}</span
+                  ></span
+                >
+                <span class="ra-muted">{{ p.program._count.pointAccounts | pts }} members</span>
+              </div>
+              <span class="ra-bar"
+                ><span
+                  [style.width.%]="p.share * 100"
+                  [style.background]="
+                    p.program.fulfilmentMode === 'STAFF'
+                      ? 'var(--ra-gold)'
+                      : 'var(--ra-success-mid)'
+                  "
+                ></span
+              ></span>
+            </div>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

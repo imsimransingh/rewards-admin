@@ -1,0 +1,82 @@
+// Layer 1: primitives. Raw values only. Nothing in a component references these
+// directly; the theme files (layer 2) map them to semantic --ra-* tokens.
+// Values come from the "Gym Rewards and Retention Admin" canvas. See docs/DESIGN.md.
+
+// Paper and ink
+$paper: #f6f5f1;
+$paper-2: #edece6;
+$paper-3: #f0efea;
+$white: #ffffff;
+$ink: #17181c;
+$ink-2: #454952;
+$ink-3: #7a7e88;
+$line: #d9d6ce; // inputs, buttons
+$line-soft: #e7e5df; // cards, dividers
+
+// Dark counterparts
+$night: #121316;
+$night-2: #1b1d21;
+$night-3: #23262b;
+$night-line: #2b2f36;
+$night-line-soft: #24272d;
+
+// Accents
+$lime: #c9f24f;
+$lime-ink: #17181c;
+$lime-tint: #f3f9e2;
+$orange: #ff6a00;
+
+// Semantic
+$red: #d2453e;
+$red-tint: #fcebea;
+$amber: #c97f08;
+$amber-tint: #fff3dc;
+$gold: #8a5a00;
+$gold-tint: #fff1d6;
+$green: #2b8a57;
+$green-mid: #3e9c6e;
+$green-soft: #bfe3cf;
+$green-tint: #e6f4ec;
+$blue: #2f5fd0;
+$blue-tint: #e9eefb;
+
+// Avatar pastels (cycled by name)
+$pastel-1: #d9e7f5;
+$pastel-2: #f5e3d9;
+$pastel-3: #e3f0da;
+$pastel-4: #f1ddf3;
+$pastel-5: #fbebc9;
+$pastel-6: #ddedf0;
+
+// Type
+$font-display: 'Bricolage Grotesque', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+$font-ui: 'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+$font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+:root {
+  --ra-font-display: #{$font-display};
+  --ra-font-ui: #{$font-ui};
+  --ra-font-mono: #{$font-mono};
+
+  --ra-radius-input: 10px;
+  --ra-radius-button: 10px;
+  --ra-radius-chip: 6px;
+  --ra-radius-tab: 8px;
+  --ra-radius-card: 14px;
+  --ra-radius-pill: 999px;
+
+  --ra-sidebar-width: 232px;
+  --ra-header-height: 64px;
+  --ra-side-column: 360px;
+  --ra-side-column-sm: 340px;
+
+  --ra-motion-fast: 150ms ease-out;
+  --ra-motion-panel: 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ra-motion-fast: 0ms;
+    --ra-motion-panel: 0ms;
+  }
+}

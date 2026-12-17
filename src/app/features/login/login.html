@@ -1,0 +1,103 @@
+<div class="login">
+  <aside class="login__brand">
+    <div class="login__mark">
+      <span class="login__tile"><ra-icon name="dumbbell" [size]="18" [strokeWidth]="2.2" /></span>
+      <div>
+        <div class="login__name">Rewards</div>
+        <div class="login__sub">Admin</div>
+      </div>
+    </div>
+    <div class="login__tagline">
+      <h1>Keep every member coming back.</h1>
+      <p>See who is likely to lapse, award points, and approve rewards at the desk.</p>
+    </div>
+    <div class="login__api">
+      @switch (apiState()) {
+        @case ('checking') {
+          <span class="ra-pill ra-pill--muted">Checking API…</span>
+        }
+        @case ('online') {
+          <span class="ra-pill ra-pill--live">API online</span>
+        }
+        @case ('offline') {
+          <span class="ra-pill ra-pill--danger">API unreachable</span>
+        }
+      }
+      <span class="ra-mono login__url">{{ apiBaseUrl }}</span>
+    </div>
+  </aside>
+
+  <main class="login__panel">
+    <div class="login__panel-top">
+      <span class="ra-caption ra-faint">Development sign-in</span>
+      <ra-theme-toggle />
+    </div>
+
+    <h2 class="ra-h1">Sign in as</h2>
+    <p class="ra-small ra-faint">
+      Tokens come from the API's development issuer and link to the seeded staff. Production sign-in
+      will use Stack Auth.
+    </p>
+
+    @if (expired) {
+      <div class="ra-banner ra-banner--info" role="status">
+        <ra-icon name="clock" [size]="16" />
+        <span class="ra-banner__text">Your session expired. Sign in again.</span>
+      </div>
+    }
+    @if (error(); as message) {
+      <div class="ra-banner" role="alert">
+        <ra-icon name="alert-triangle" [size]="16" />
+        <span class="ra-banner__text">{{ message }}</span>
+      </div>
+    }
+
+    <ul class="login__personas">
+      @for (p of personas; track p.email) {
+        <li>
+          <button
+            type="button"
+            class="login__persona"
+            [disabled]="busy() !== null"
+            (click)="signIn(p.email)"
+          >
+            <ra-avatar [name]="p.name" [size]="38" />
+            <span class="login__persona-text">
+              <span class="ra-body-strong">{{ p.name }}</span>
+              <span class="ra-small ra-faint">{{ p.role }} · {{ p.note }}</span>
+            </span>
+            @if (busy() === p.email) {
+              <span class="ra-small ra-faint">Signing in…</span>
+            } @else {
+              <ra-icon name="chevron-right" [size]="16" />
+            }
+          </button>
+        </li>
+      }
+    </ul>
+
+    <form class="login__custom" (ngSubmit)="signIn(email)">
+      <div class="ra-field">
+        <label for="login-email">Any other email</label>
+        <div class="login__custom-row">
+          <input
+            id="login-email"
+            class="ra-input"
+            type="email"
+            name="email"
+            autocomplete="username"
+            placeholder="someone@example.com"
+            [(ngModel)]="email"
+            [disabled]="busy() !== null"
+          />
+          <button type="submit" raButton variant="primary" [disabled]="busy() !== null || !email">
+            Sign in
+          </button>
+        </div>
+        <span class="ra-help"
+          >Only emails with a staff role in an organisation can use the admin.</span
+        >
+      </div>
+    </form>
+  </main>
+</div>

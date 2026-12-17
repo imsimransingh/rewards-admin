@@ -1,0 +1,72 @@
+@use 'primitives' as p;
+
+// Layer 2: dark theme tokens. Same names as _theme-light.scss, nothing more,
+// nothing less. Charcoal paper, the same lime, tints become translucent.
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ra-bg-app: #{p.$night};
+  --ra-bg-surface: #{p.$night-2};
+  --ra-bg-elevated: #{p.$night-3};
+  --ra-bg-muted: #{p.$night-3};
+  --ra-bg-soft: #{p.$night-3};
+  --ra-bg-hover: rgba(255, 255, 255, 0.05);
+  --ra-bg-selected: rgba(201, 242, 79, 0.12);
+  --ra-bg-skeleton: rgba(255, 255, 255, 0.07);
+  --ra-bg-panel: #0e0f12;
+
+  --ra-border-subtle: #{p.$night-line-soft};
+  --ra-border-default: #{p.$night-line};
+  --ra-border-strong: #e6e7ea;
+
+  --ra-text-primary: #eceef1;
+  --ra-text-secondary: #b3b8c2;
+  --ra-text-tertiary: #7f8590;
+  --ra-text-disabled: rgba(236, 238, 241, 0.35);
+  --ra-text-inverse: #{p.$ink};
+  --ra-text-link: #8fb0ff;
+
+  --ra-act: #eceef1; // primary button fill inverts to light on dark
+  --ra-act-hover: #ffffff;
+  --ra-on-act: #{p.$ink};
+
+  --ra-lime: #{p.$lime};
+  --ra-on-lime: #{p.$lime-ink};
+  --ra-lime-tint: rgba(201, 242, 79, 0.14);
+  --ra-orange: #{p.$orange};
+
+  --ra-danger: #ff7a73;
+  --ra-danger-tint: rgba(210, 69, 62, 0.18);
+  --ra-warning: #f2b03d;
+  --ra-warning-tint: rgba(201, 127, 8, 0.18);
+  --ra-gold: #e0b45e;
+  --ra-gold-tint: rgba(138, 90, 0, 0.22);
+  --ra-success: #5fc98a;
+  --ra-success-mid: #3e9c6e;
+  --ra-success-soft: rgba(62, 156, 110, 0.35);
+  --ra-success-tint: rgba(43, 138, 87, 0.18);
+  --ra-info: #8fb0ff;
+  --ra-info-tint: rgba(47, 95, 208, 0.2);
+
+  --ra-pastel-1: #2b3a4d;
+  --ra-pastel-2: #4a3b33;
+  --ra-pastel-3: #33452e;
+  --ra-pastel-4: #45314a;
+  --ra-pastel-5: #4b4128;
+  --ra-pastel-6: #2c4247;
+  --ra-on-pastel: #eceef1;
+
+  --ra-focus: #8fb0ff;
+  --ra-focus-ring: 0 0 0 3px rgba(143, 176, 255, 0.3);
+
+  --ra-shadow-card: none;
+  --ra-shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  --ra-nav-text: rgba(255, 255, 255, 0.62);
+  --ra-nav-text-strong: #{p.$white};
+  --ra-nav-label: rgba(255, 255, 255, 0.45);
+  --ra-nav-muted: rgba(255, 255, 255, 0.5);
+  --ra-nav-active-bg: rgba(255, 255, 255, 0.09);
+  --ra-nav-box-bg: rgba(255, 255, 255, 0.04);
+  --ra-nav-border: rgba(255, 255, 255, 0.12);
+}

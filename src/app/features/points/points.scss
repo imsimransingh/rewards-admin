@@ -1,0 +1,86 @@
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+
+.kpi__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ra-text-tertiary);
+}
+
+.kpi__value {
+  font-family: var(--ra-font-display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.kpi__delta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ra-text-tertiary);
+
+  &.up {
+    color: var(--ra-success);
+  }
+
+  &.down {
+    color: var(--ra-danger);
+  }
+}
+
+.faint {
+  color: var(--ra-text-tertiary);
+  font-weight: 500;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 6px;
+}
+
+.rank {
+  width: 40px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.member__name {
+  color: var(--ra-text-primary);
+  font-weight: 700;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.programs {
+  gap: 12px;
+}
+
+.program {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.program__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}

@@ -1,0 +1,212 @@
+<div class="ra-page">
+  <ra-page-header
+    title="Rewards"
+    purpose="What members can spend their points on, and what is waiting for the desk."
+  >
+    <button
+      type="button"
+      raButton
+      variant="secondary"
+      (click)="data.refresh()"
+      [disabled]="data.loading()"
+    >
+      <ra-icon name="refresh-cw" [size]="15" />
+      Refresh
+    </button>
+    <button
+      type="button"
+      raButton
+      variant="primary"
+      disabled
+      title="Reward editor is next in the build order"
+    >
+      <ra-icon name="plus" [size]="15" />
+      New reward
+    </button>
+  </ra-page-header>
+
+  <div class="ra-split">
+    <div class="ra-stack">
+      <div class="toolbar">
+        <div class="ra-filter-tabs">
+          @for (t of tabs; track t.key) {
+            <button
+              type="button"
+              [attr.aria-pressed]="filter() === t.key"
+              (click)="filter.set(t.key)"
+            >
+              {{ t.label }}
+              @if (counts()[t.key] !== null) {
+                <span class="count">{{ counts()[t.key] }}</span>
+              }
+            </button>
+          }
+        </div>
+        <span class="ra-small ra-faint">Sorted by most redeemed</span>
+      </div>
+
+      <div class="grid">
+        @if (data.loading() && data.rewards().length === 0) {
+          @for (i of [1, 2, 3]; track i) {
+            <div class="ra-card tile"><span class="ra-skeleton"></span></div>
+          }
+        }
+        @for (r of visible(); track r.id) {
+          <div class="ra-card tile">
+            <div class="tile__top">
+              <span
+                class="ra-icon-tile ra-icon-tile--lg"
+                [class]="'ra-icon-tile ra-icon-tile--lg ra-icon-tile--pastel-' + tile(r)"
+              >
+                <ra-icon [name]="icon(r)" [size]="20" />
+              </span>
+              @if (r.status !== 'ARCHIVED') {
+                <button
+                  type="button"
+                  class="ra-toggle"
+                  role="switch"
+                  [attr.aria-checked]="r.status === 'ACTIVE'"
+                  [attr.aria-label]="(r.status === 'ACTIVE' ? 'Pause ' : 'Activate ') + r.name"
+                  [disabled]="!canEdit() || busy() === r.id"
+                  (click)="toggle(r)"
+                ></button>
+              }
+            </div>
+            <div class="tile__text">
+              <span class="tile__name">{{ r.name }}</span>
+              <span class="tile__desc">{{ r.description || r.program.name }}</span>
+            </div>
+            <div class="tile__foot">
+              <span class="ra-chip ra-chip--gold">{{ r.pointCost | pts }} pts</span>
+              <span class="ra-small ra-faint">
+                {{ redeemedCount().get(r.id) ?? 0 }} redeemed
+                @if (r.stockRemaining !== null) {
+                  ·
+                  <span [class.ra-warning-text]="r.stockRemaining <= 5" class="ra-small-strong"
+                    >{{ r.stockRemaining }} left</span
+                  >
+                }
+              </span>
+            </div>
+          </div>
+        }
+        @if (visible().length === 0 && !data.loading()) {
+          <div class="ra-card tile tile--empty">
+            <ra-empty
+              icon="gift"
+              [title]="'No ' + filter().toLowerCase() + ' rewards'"
+              body="Rewards appear here as they are created."
+            />
+          </div>
+        }
+        <button
+          type="button"
+          class="tile tile--new"
+          disabled
+          title="Reward editor is next in the build order"
+        >
+          <ra-icon name="plus" [size]="16" />
+          New reward
+        </button>
+      </div>
+    </div>
+
+    <aside class="ra-stack">
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Needs your approval</div>
+            <div class="ra-card__subtitle">Staff-fulfilled rewards wait here</div>
+          </div>
+          @if (data.queue().length > 0) {
+            <span class="ra-chip ra-chip--danger">{{ data.queue().length }}</span>
+          }
+        </div>
+        <div class="ra-card__list">
+          @if (data.queue().length === 0) {
+            <div class="ra-list-row">
+              <span class="ra-small ra-faint"
+                >Nothing waiting. Codes members show at the desk will appear here.</span
+              >
+            </div>
+          }
+          @for (q of data.queue(); track q.id) {
+            <div class="ra-list-row">
+              <ra-avatar [name]="memberName(q.account.member)" [size]="34" />
+              <div class="ra-list-text">
+                <span class="title">{{ memberName(q.account.member) }}</span>
+                <span class="sub" [title]="q.createdAt | tenantDate">
+                  {{ q.reward.name }} · {{ q.pointsSpent | pts }} pts ·
+                  {{ q.createdAt | relativeTime }} · <span class="ra-code">{{ q.code }}</span>
+                </span>
+              </div>
+              <div class="approve">
+                <button
+                  type="button"
+                  raButton
+                  variant="secondary"
+                  size="icon-sm"
+                  aria-label="Cancel and refund"
+                  [disabled]="!canCancel() || busy() !== null"
+                  (click)="decline(q)"
+                >
+                  <ra-icon name="x" [size]="15" />
+                </button>
+                <button
+                  type="button"
+                  raButton
+                  variant="primary"
+                  size="icon-sm"
+                  aria-label="Approve and hand over"
+                  [disabled]="busy() !== null"
+                  (click)="approve(q)"
+                >
+                  <ra-icon name="check" [size]="15" />
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Most redeemed</div>
+            <div class="ra-card__subtitle">All time, non-cancelled</div>
+          </div>
+        </div>
+        <div class="ra-card__body bars">
+          @if (mostRedeemed().length === 0) {
+            <span class="ra-small ra-faint">No redemptions yet.</span>
+          }
+          @for (r of mostRedeemed(); track r.name) {
+            <div class="bar-row">
+              <span class="bar-row__name">{{ r.name }}</span>
+              <span class="ra-bar ra-bar--thick"
+                ><span [style.width.%]="r.share * 100"></span
+              ></span>
+              <span class="bar-row__count">{{ r.count }}</span>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="ra-card alert">
+        <span class="ra-icon-tile ra-icon-tile--blue"><ra-icon name="layers" [size]="18" /></span>
+        <div class="ra-list-text">
+          <span class="title"
+            >{{ data.programs().length }} program{{ data.programs().length === 1 ? '' : 's' }}</span
+          >
+          <span class="sub">
+            @for (p of data.programs(); track p.id; let last = $last) {
+              {{ p.name }} ({{ p.fulfilmentMode === 'STAFF' ? 'staff fulfilled' : 'self-serve' }}){{
+                last ? '' : ' · '
+              }}
+            }
+          </span>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

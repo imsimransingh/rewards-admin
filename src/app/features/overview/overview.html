@@ -1,0 +1,184 @@
+<div class="ra-page">
+  <div class="ra-page-head">
+    <div class="ra-page-head__text">
+      <h1 class="ra-h1">Overview</h1>
+      <span class="ra-page-head__sub">
+        {{ today | tenantDate: 'long' }} · Who needs attention this week
+      </span>
+    </div>
+    <div class="ra-page-head__actions">
+      <button
+        type="button"
+        raButton
+        variant="secondary"
+        (click)="data.refresh()"
+        [disabled]="data.loading()"
+      >
+        <ra-icon name="refresh-cw" [size]="15" />
+        Refresh
+      </button>
+      <a raButton variant="primary" routerLink="/rewards">
+        <ra-icon name="ticket" [size]="15" />
+        Approve redemptions
+      </a>
+    </div>
+  </div>
+
+  @if (data.error(); as message) {
+    <div class="ra-banner" role="alert">
+      <ra-icon name="alert-triangle" [size]="16" />
+      <span class="ra-banner__text">{{ message }}</span>
+      <button type="button" raButton variant="ghost" size="sm" (click)="data.refresh()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <div class="ra-kpis">
+    <ra-kpi
+      label="Members at risk"
+      [loading]="data.loading()"
+      [tone]="atRisk().high > 0 ? 'down' : 'neutral'"
+      [delta]="atRisk().high + ' high'"
+      [sub]="'of ' + data.members().length + ' members'"
+    >
+      {{ atRisk().total | pts }}
+    </ra-kpi>
+    <ra-kpi
+      label="Awaiting approval"
+      [loading]="data.loading()"
+      [tone]="data.queue().length > 0 ? 'down' : 'up'"
+      [delta]="data.queue().length > 0 ? 'Needs the desk' : 'Queue clear'"
+      sub="staff-fulfilled rewards"
+    >
+      {{ data.queue().length | pts }}
+    </ra-kpi>
+    <ra-kpi
+      label="Visits this week"
+      [loading]="data.loading()"
+      [tone]="visits().delta === null ? 'neutral' : visits().delta! >= 0 ? 'up' : 'down'"
+      [delta]="
+        visits().delta === null ? null : (visits().delta! >= 0 ? '+' : '') + visits().delta + '%'
+      "
+      sub="vs 4-wk avg"
+    >
+      {{ visits().current | pts }}
+    </ra-kpi>
+    <ra-kpi
+      label="Points redeemed"
+      [loading]="data.loading()"
+      [delta]="redeemed().count + ' rewards'"
+      sub="this week"
+    >
+      {{ redeemed().points | pts }}
+    </ra-kpi>
+  </div>
+
+  <div class="ra-split ra-split--sm">
+    <section class="ra-card">
+      <div class="ra-card__header">
+        <div>
+          <div class="ra-card__title">Members likely to lapse</div>
+          <div class="ra-card__subtitle">
+            Ranked by risk score · scored from visits, status, frozen accounts and balances
+          </div>
+        </div>
+        <a raButton variant="ghost" routerLink="/at-risk">View all {{ activeMembers() | pts }}</a>
+      </div>
+      <ra-risk-table
+        [members]="data.members()"
+        [risk]="data.risk()"
+        [loading]="data.loading()"
+        [limit]="6"
+      />
+    </section>
+
+    <aside class="ra-stack">
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Visits per week</div>
+            <div class="ra-card__subtitle">Last 8 weeks, all members</div>
+          </div>
+        </div>
+        <div class="ra-card__body chart">
+          <div class="ra-columns">
+            @for (w of weeks(); track w.start) {
+              <div class="col" [class.current]="w.current">
+                @if (w.current) {
+                  <span class="val">{{ w.count | pts }}</span>
+                }
+                <span class="fill" [style.height.%]="(w.count / maxWeek()) * 100"></span>
+              </div>
+            }
+          </div>
+          <div class="ra-columns-labels">
+            @for (w of weeks(); track w.start) {
+              <span [class.current]="w.current">{{ w.label }}</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div>
+            <div class="ra-card__title">Most redeemed</div>
+            <div class="ra-card__subtitle">All time, non-cancelled</div>
+          </div>
+          <a raButton variant="ghost" routerLink="/rewards">See all</a>
+        </div>
+        <div class="ra-card__list">
+          @if (mostRedeemed().length === 0 && !data.loading()) {
+            <div class="ra-list-row">
+              <span class="ra-small ra-faint">No redemptions yet.</span>
+            </div>
+          }
+          @for (r of mostRedeemed(); track r.name) {
+            <div class="ra-list-row">
+              <div class="ra-list-text">
+                <span class="title">{{ r.name }}</span>
+                <span class="sub">{{ r.count }} redeemed</span>
+              </div>
+              <div class="share">
+                <span class="ra-num">{{ r.count }}</span>
+                <span class="ra-bar"><span [style.width.%]="r.share * 100"></span></span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="ra-card alert" [class.alert--warm]="data.queue().length > 0">
+        <span
+          class="ra-icon-tile"
+          [class.ra-icon-tile--amber]="data.queue().length > 0"
+          [class.ra-icon-tile--green]="data.queue().length === 0"
+        >
+          <ra-icon [name]="data.queue().length > 0 ? 'ticket' : 'check-circle'" [size]="18" />
+        </span>
+        <div class="ra-list-text">
+          @if (oldestWaiting(); as o) {
+            <span class="title"
+              >{{ data.queue().length | pts }} redemption{{
+                data.queue().length === 1 ? '' : 's'
+              }}
+              waiting at the desk</span
+            >
+            <span class="sub">Oldest: {{ o.name }} · {{ o.reward }}</span>
+          } @else {
+            <span class="title">Nothing waiting at the desk</span>
+            <span class="sub">Staff-fulfilled rewards show up here</span>
+          }
+        </div>
+        <a
+          routerLink="/rewards"
+          class="ra-btn ra-btn--secondary ra-btn--icon-sm"
+          aria-label="Open rewards"
+        >
+          <ra-icon name="chevron-right" [size]="15" />
+        </a>
+      </section>
+    </aside>
+  </div>
+</div>

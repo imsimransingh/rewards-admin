@@ -1,0 +1,504 @@
+<div class="ra-page">
+  @if (error(); as message) {
+    <div class="ra-banner" role="alert">
+      <ra-icon name="alert-triangle" [size]="16" />
+      <span class="ra-banner__text">{{ message }}</span>
+      <button type="button" raButton variant="ghost" size="sm" (click)="load(id())">Retry</button>
+    </div>
+  }
+
+  @if (loading() && !member()) {
+    <div class="ra-stack">
+      <span class="ra-skeleton" style="width: 40%; height: 28px"></span>
+      <span class="ra-skeleton" style="width: 60%"></span>
+    </div>
+  }
+
+  @if (member(); as m) {
+    <header class="head">
+      <a
+        raButton
+        variant="secondary"
+        size="icon"
+        routerLink="/members"
+        aria-label="Back to members"
+      >
+        <ra-icon name="arrow-left" [size]="16" />
+      </a>
+      <ra-avatar [name]="name()" [size]="52" />
+      <div class="head__text">
+        <div class="head__title">
+          <h1 class="ra-h1">{{ name() }}</h1>
+          @if (risk(); as r) {
+            <ra-pill [status]="r.level" />
+          }
+          @for (a of accounts(); track a.id) {
+            <span class="ra-chip" [class.ra-chip--gold]="a.program.name === 'VIP Club'">{{
+              a.program.name
+            }}</span>
+          }
+          @if (m.status !== 'ACTIVE') {
+            <ra-pill [status]="m.status" />
+          }
+        </div>
+        <div class="head__meta">
+          Member since {{ m.joinedAt | tenantDate: 'month' }} ·
+          {{ m.homeLocation?.name || 'No home location' }}
+          @if (m.email) {
+            · {{ m.email }}
+          }
+          @if (m.phone) {
+            · {{ m.phone }}
+          }
+        </div>
+      </div>
+      <div class="head__actions">
+        <button type="button" raButton variant="secondary" (click)="focusAward()">
+          <ra-icon name="award" [size]="15" />
+          Award points
+        </button>
+        <button
+          type="button"
+          raButton
+          variant="secondary"
+          disabled
+          title="Messaging is next in the build order"
+        >
+          <ra-icon name="message-square" [size]="15" />
+          Message
+        </button>
+        <button
+          type="button"
+          raButton
+          variant="primary"
+          disabled
+          title="Offers are next in the build order"
+        >
+          <ra-icon name="send" [size]="15" />
+          Send offer
+        </button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="ra-stack">
+        <section class="ra-card">
+          <div class="ra-card__body">
+            <div class="between">
+              <span class="ra-h2">Risk score</span>
+              <span class="ra-small ra-faint">Scored from live data</span>
+            </div>
+            <div class="gauge-row">
+              <div class="gauge" [style.background]="gauge()">
+                <div class="gauge__inner">
+                  <span class="gauge__num">{{ risk()?.score ?? 0 }}</span>
+                  <span class="gauge__den">/ 100</span>
+                </div>
+              </div>
+              <div class="factors">
+                @for (f of risk()?.factors ?? []; track f.label) {
+                  <div class="factor">
+                    <span>{{ f.label }}</span>
+                    <span class="factor__pts">+{{ f.points }}</span>
+                  </div>
+                }
+                @if ((risk()?.factors ?? []).length === 0) {
+                  <span class="ra-small ra-muted">Visiting regularly, nothing flagged.</span>
+                }
+              </div>
+            </div>
+            <div class="mini">
+              <div class="mini__head">
+                <span>Visits per week · 12 wks</span>
+                @if (quietWeeks() > 0) {
+                  <span class="ra-danger-text ra-small-strong"
+                    >0 for {{ quietWeeks() }} wk{{ quietWeeks() === 1 ? '' : 's' }}</span
+                  >
+                } @else {
+                  <span class="ra-success-text ra-small-strong">{{ streak() }} wk streak</span>
+                }
+              </div>
+              <div class="mini__bars">
+                @for (w of weeks(); track w.start) {
+                  <span
+                    [class.mini__bar--recent]="$index >= 6"
+                    [class.mini__bar--empty]="w.count === 0"
+                    [style.height.px]="w.count === 0 ? 3 : 8 + (w.count / maxWeek()) * 40"
+                  ></span>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ra-card">
+          <div class="ra-card__body">
+            <span class="ra-h2">Points &amp; membership</span>
+            <div class="ra-kv">
+              @for (a of accounts(); track a.id) {
+                <div>
+                  <span>{{ a.program.name }}</span>
+                  <span
+                    >{{ a.balance | pts }} pts{{
+                      a.status !== 'ACTIVE' ? ' · ' + label(a.status) : ''
+                    }}</span
+                  >
+                </div>
+              }
+              @if (accounts().length === 0) {
+                <div><span>Points balance</span><span>Not enrolled</span></div>
+              }
+              <div>
+                <span>Earned this month</span><span>{{ earnedThisMonth() | pts }} pts</span>
+              </div>
+              <div>
+                <span>Visits on record</span><span>{{ events().length | pts }}</span>
+              </div>
+              <div>
+                <span>Usual time</span><span>{{ usualTime() }}</span>
+              </div>
+              <div>
+                <span>Favourite activity</span><span>{{ favourite() }}</span>
+              </div>
+              <div>
+                <span>Status</span><span>{{ label(m.status) }}</span>
+              </div>
+              <div>
+                <span>Login</span><span>{{ m.userId ? 'Linked' : 'Not signed in yet' }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="ra-card">
+        <div class="ra-card__header">
+          <div class="ra-card__title">Activity</div>
+          <div class="ra-filter-tabs">
+            <button
+              type="button"
+              [attr.aria-pressed]="tab() === 'timeline'"
+              (click)="tab.set('timeline')"
+            >
+              Timeline
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="tab() === 'ledger'"
+              (click)="tab.set('ledger')"
+            >
+              Ledger
+            </button>
+          </div>
+        </div>
+
+        @if (tab() === 'timeline') {
+          <div class="timeline">
+            @if (timeline().length === 0) {
+              <ra-empty
+                icon="activity"
+                title="No activity yet"
+                body="Check-ins, points and redemptions will show here."
+              />
+            }
+            @for (item of timeline(); track item.id; let last = $last) {
+              <div class="tl">
+                <div class="tl__rail">
+                  <span class="tl__dot" [class]="'tl__dot tl__dot--' + item.kind">
+                    <ra-icon
+                      [name]="
+                        item.kind === 'earn'
+                          ? 'coins'
+                          : item.kind === 'redeem'
+                            ? 'gift'
+                            : item.kind === 'adjust'
+                              ? 'sliders-horizontal'
+                              : item.kind === 'flag'
+                                ? 'flag'
+                                : item.kind === 'expire'
+                                  ? 'clock'
+                                  : 'check'
+                      "
+                      [size]="14"
+                    />
+                  </span>
+                  @if (!last) {
+                    <span class="tl__line"></span>
+                  }
+                </div>
+                <div class="tl__text">
+                  <div class="tl__head">
+                    <span class="tl__title">{{ item.title }}</span>
+                    <span class="tl__when" [title]="item.at | tenantDate">{{
+                      item.at | relativeTime
+                    }}</span>
+                  </div>
+                  <span class="tl__detail">{{ item.detail }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="ledger-head">
+            <label class="ra-field">
+              <span class="ra-visually-hidden">Account</span>
+              <select
+                class="ra-select"
+                [ngModel]="selectedAccountId()"
+                (ngModelChange)="selectedAccountId.set($event)"
+              >
+                @for (a of accounts(); track a.id) {
+                  <option [value]="a.id">{{ a.program.name }} · {{ a.balance | pts }} pts</option>
+                }
+              </select>
+            </label>
+            <span class="ra-small ra-faint">Append-only, newest first</span>
+          </div>
+          <div class="ra-table-wrap">
+            <table class="ra-table" aria-label="Point ledger">
+              <thead>
+                <tr>
+                  <th>When</th>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th class="right">Amount</th>
+                  <th class="right">Balance</th>
+                  @if (canReverse()) {
+                    <th><span class="ra-visually-hidden">Actions</span></th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @if (selectedLedger().length === 0) {
+                  <tr>
+                    <td colspan="6">
+                      <ra-empty
+                        icon="wallet"
+                        title="No transactions yet"
+                        body="Earned, redeemed and adjusted points will appear here."
+                      />
+                    </td>
+                  </tr>
+                }
+                @for (t of selectedLedger(); track t.id) {
+                  <tr [class]="rowClass(t)">
+                    <td class="ra-muted">{{ t.createdAt | tenantDate }}</td>
+                    <td>
+                      <span
+                        class="ra-chip"
+                        [class.ra-chip--success]="t.type === 'EARN'"
+                        [class.ra-chip--gold]="t.type === 'REDEEM'"
+                        [class.ra-chip--info]="t.type === 'ADJUST'"
+                        [class.ra-chip--warning]="t.type === 'REVERSAL'"
+                        >{{ label(t.type) }}</span
+                      >
+                    </td>
+                    <td class="desc" [title]="describeTransaction(t)">
+                      {{ describeTransaction(t) }}
+                    </td>
+                    <td
+                      class="right"
+                      [class.ra-success-text]="t.amount > 0"
+                      [class.ra-danger-text]="t.amount < 0"
+                    >
+                      <strong>{{ t.amount | signedPts }}</strong>
+                    </td>
+                    <td class="right ra-muted">{{ t.balanceAfter | pts }}</td>
+                    @if (canReverse()) {
+                      <td>
+                        @if (t.type !== 'REVERSAL' && t.type !== 'EXPIRE') {
+                          <button
+                            type="button"
+                            raButton
+                            variant="ghost"
+                            size="sm"
+                            [disabled]="working()"
+                            (click)="reverse(t)"
+                          >
+                            Reverse
+                          </button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <aside class="ra-stack">
+        <section class="ra-card" id="award">
+          <form class="ra-card__body" (ngSubmit)="submitAdjustment()">
+            <div>
+              <span class="ra-h2">Award points</span>
+              <div class="ra-small ra-faint">
+                Add or remove points with a note. {{ name().split(' ')[0] }} sees it in the ledger.
+              </div>
+            </div>
+            @if (!canAdjust()) {
+              <div class="ra-banner ra-banner--info">
+                <ra-icon name="shield-check" [size]="15" />
+                <span class="ra-banner__text"
+                  >Adjustments need Manager access. Your role is {{ label(session.role()) }}.</span
+                >
+              </div>
+            }
+            <div class="ra-field">
+              <label for="award-program">Program</label>
+              <select
+                id="award-program"
+                class="ra-select"
+                name="program"
+                [(ngModel)]="adjustAccountId"
+                [disabled]="!canAdjust() || adjusting()"
+              >
+                @for (a of accounts(); track a.id) {
+                  <option [value]="a.id">{{ a.program.name }} · {{ a.balance | pts }} pts</option>
+                }
+              </select>
+            </div>
+            <div class="two">
+              <div class="ra-field">
+                <label for="award-amount">Points</label>
+                <div class="ra-input-wrap">
+                  <input
+                    #amountField
+                    id="award-amount"
+                    class="ra-input"
+                    type="number"
+                    step="1"
+                    name="amount"
+                    placeholder="+100"
+                    [(ngModel)]="adjustAmount"
+                    [disabled]="!canAdjust() || accounts().length === 0 || adjusting()"
+                  />
+                  <span class="ra-suffix">pts</span>
+                </div>
+              </div>
+              <div class="ra-field">
+                <span class="ra-caption-label">Balance after</span>
+                <div class="ra-input after">
+                  {{ (accountOf(adjustAccountId)?.balance ?? 0) + (adjustAmount || 0) | pts }} pts
+                </div>
+              </div>
+            </div>
+            <div class="ra-field">
+              <label for="award-note">Note</label>
+              <textarea
+                id="award-note"
+                class="ra-textarea"
+                name="note"
+                placeholder="Why? Shown in the ledger, e.g. “Welcome back bonus”."
+                [(ngModel)]="adjustNote"
+                [disabled]="!canAdjust() || accounts().length === 0 || adjusting()"
+              ></textarea>
+              @if (adjustError(); as message) {
+                <span class="ra-error">{{ message }}</span>
+              }
+            </div>
+            <div class="actions-row">
+              <button
+                type="submit"
+                raButton
+                variant="primary"
+                [disabled]="!canAdjust() || accounts().length === 0 || adjusting()"
+              >
+                <ra-icon name="award" [size]="15" />
+                {{ adjusting() ? 'Posting…' : 'Award points' }}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="ra-card">
+          <div class="ra-card__header">
+            <div>
+              <div class="ra-card__title">Account</div>
+              <div class="ra-card__subtitle">Nothing here deletes data</div>
+            </div>
+          </div>
+          <div class="ra-card__list">
+            @for (a of accounts(); track a.id) {
+              <div class="ra-list-row">
+                <div class="ra-list-text">
+                  <span class="title">{{ a.program.name }} account</span>
+                  <span class="sub">{{
+                    a.status === 'ACTIVE'
+                      ? 'Earning and redeeming'
+                      : label(a.status) + ' · earning blocked'
+                  }}</span>
+                </div>
+                <button
+                  type="button"
+                  raButton
+                  [variant]="a.status === 'ACTIVE' ? 'destructive' : 'secondary'"
+                  size="sm"
+                  [disabled]="!canAdjust() || working()"
+                  (click)="toggleFreeze(a)"
+                >
+                  {{ a.status === 'ACTIVE' ? 'Freeze' : 'Reactivate' }}
+                </button>
+              </div>
+            }
+            <div class="ra-list-row">
+              <div class="ra-list-text">
+                <span class="title">{{
+                  m.status === 'ACTIVE' ? 'Mark inactive' : 'Reactivate member'
+                }}</span>
+                <span class="sub">{{
+                  m.status === 'ACTIVE'
+                    ? 'Stays visible. Cannot earn or redeem.'
+                    : 'Earning and redemption resume.'
+                }}</span>
+              </div>
+              <button
+                type="button"
+                raButton
+                [variant]="m.status === 'ACTIVE' ? 'destructive' : 'secondary'"
+                size="sm"
+                [disabled]="!canAdjust() || working()"
+                (click)="setStatus(m.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')"
+              >
+                {{ m.status === 'ACTIVE' ? 'Mark inactive' : 'Reactivate' }}
+              </button>
+            </div>
+            @if (m.status !== 'ARCHIVED') {
+              <div class="ra-list-row">
+                <div class="ra-list-text">
+                  <span class="title">Archive member</span>
+                  <span class="sub">Hidden from search. Balances kept.</span>
+                </div>
+                <button
+                  type="button"
+                  raButton
+                  variant="destructive"
+                  size="sm"
+                  [disabled]="!canAdjust() || working()"
+                  (click)="setStatus('ARCHIVED')"
+                >
+                  Archive
+                </button>
+              </div>
+            }
+            <div class="ra-list-row">
+              <div class="ra-list-text">
+                <span class="title">Member id</span>
+                <span class="sub"><ra-code [value]="m.id" /></span>
+              </div>
+            </div>
+            @for (ref of m.externalReferences; track ref.system + ref.externalId) {
+              <div class="ra-list-row">
+                <div class="ra-list-text">
+                  <span class="title">{{ ref.system }}</span>
+                  <span class="sub"><ra-code [value]="ref.externalId" /></span>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+  }
+</div>

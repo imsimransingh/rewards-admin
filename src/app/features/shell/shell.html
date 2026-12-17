@@ -1,0 +1,154 @@
+<div class="shell" [class.shell--nav-open]="navOpen()">
+  <aside class="sidebar" aria-label="Primary">
+    <div class="brand">
+      <span class="brand__tile"><ra-icon name="dumbbell" [size]="16" [strokeWidth]="2.2" /></span>
+      <div class="brand__text">
+        <span class="brand__name">{{ session.organisation()?.name || 'Rewards' }}</span>
+        <span class="brand__sub">Admin</span>
+      </div>
+      <button
+        type="button"
+        class="ra-btn ra-btn--ghost ra-btn--icon-sm sidebar__close"
+        aria-label="Close navigation"
+        (click)="navOpen.set(false)"
+      >
+        <ra-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    <label class="locbox">
+      <span class="locbox__text">
+        <span class="locbox__label">Location</span>
+        <span class="locbox__value">{{ locationName() }}</span>
+      </span>
+      <ra-icon name="chevrons-up-down" [size]="14" />
+      <select
+        class="locbox__select"
+        aria-label="Location filter"
+        [ngModel]="workspace.locationId()"
+        (ngModelChange)="workspace.setLocation($event)"
+      >
+        <option value="">All locations</option>
+        @for (loc of locations(); track loc.id) {
+          <option [value]="loc.id">{{ loc.name }}</option>
+        }
+      </select>
+    </label>
+
+    <nav class="nav">
+      @for (item of items; track item.route) {
+        <a
+          class="nav__item"
+          [routerLink]="item.route"
+          routerLinkActive="nav__item--active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          (click)="navOpen.set(false)"
+        >
+          <ra-icon [name]="item.icon" [size]="17" />
+          <span>{{ item.label }}</span>
+          @if (item.badge === 'risk' && highRisk() > 0) {
+            <span class="nav__badge nav__badge--danger">{{ highRisk() }}</span>
+          }
+          @if (item.badge === 'queue' && queueCount() > 0) {
+            <span class="nav__badge">{{ queueCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+
+    @if (canSwitchOrg()) {
+      <label class="orgswitch">
+        <span class="ra-visually-hidden">Switch organisation</span>
+        <select
+          class="orgswitch__select"
+          [ngModel]="session.organisationId()"
+          (ngModelChange)="switchOrg($event)"
+        >
+          @for (o of session.organisations(); track o.id) {
+            <option [value]="o.id">{{ o.name }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (session.user(); as user) {
+      <div class="me">
+        <ra-avatar [name]="user.name || user.email" [size]="32" />
+        <div class="me__text">
+          <span class="me__name">{{ user.name || user.email }}</span>
+          <span class="me__role">{{
+            session.isPlatformAdmin() ? 'Platform admin' : label(session.role())
+          }}</span>
+        </div>
+        <button
+          type="button"
+          class="ra-btn ra-btn--ghost ra-btn--icon-sm me__out"
+          aria-label="Sign out"
+          title="Sign out"
+          (click)="signOut()"
+        >
+          <ra-icon name="log-out" [size]="15" />
+        </button>
+      </div>
+    }
+  </aside>
+
+  <button
+    type="button"
+    class="scrim"
+    aria-label="Close navigation"
+    tabindex="-1"
+    (click)="navOpen.set(false)"
+  ></button>
+
+  <div class="content">
+    <header class="header">
+      <button
+        type="button"
+        class="ra-btn ra-btn--secondary ra-btn--icon header__menu"
+        aria-label="Open navigation"
+        (click)="navOpen.set(true)"
+      >
+        <ra-icon name="layers" [size]="16" />
+      </button>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <span>{{ session.organisation()?.name }}</span>
+        <ra-icon name="chevron-right" [size]="14" />
+        <span class="crumbs__current">{{ pageTitle.current() }}</span>
+      </nav>
+
+      <div class="header__tools">
+        <form class="header__search ra-input-wrap" role="search" (ngSubmit)="submitSearch()">
+          <span class="ra-prefix-icon"><ra-icon name="search" [size]="15" /></span>
+          <input
+            class="ra-input"
+            type="search"
+            name="q"
+            placeholder="Search members, rewards…"
+            aria-label="Search members"
+            [(ngModel)]="search"
+          />
+        </form>
+        <ra-theme-toggle />
+        <a
+          routerLink="/rewards"
+          class="ra-btn ra-btn--secondary ra-btn--icon header__bell"
+          aria-label="Redemptions awaiting approval"
+          title="Redemptions awaiting approval"
+        >
+          <ra-icon name="bell" [size]="16" />
+          @if (queueCount() > 0) {
+            <span class="header__dot"></span>
+          }
+        </a>
+      </div>
+    </header>
+
+    <main class="main">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<ra-toaster />
+<ra-confirm-host />

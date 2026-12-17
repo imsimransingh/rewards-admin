@@ -1,0 +1,63 @@
+@use '@angular/material' as mat;
+
+// Angular Material stays for behaviour (dialogs, menus, overlays) and is restyled
+// through its system variables. See docs/DESIGN.md section 2.3.
+
+$typography: (
+  plain-family: (
+    'Manrope',
+    sans-serif,
+  ),
+  brand-family: (
+    'Bricolage Grotesque',
+    sans-serif,
+  ),
+  bold-weight: 700,
+  medium-weight: 600,
+  regular-weight: 500,
+);
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$chartreuse-palette,
+        tertiary: mat.$green-palette,
+        theme-type: light,
+      ),
+      typography: $typography,
+      density: -1,
+    )
+  );
+}
+
+html[data-theme='dark'] {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$chartreuse-palette,
+        tertiary: mat.$green-palette,
+        theme-type: dark,
+      ),
+      typography: $typography,
+      density: -1,
+    )
+  );
+}
+
+html,
+html[data-theme='dark'] {
+  --mat-sys-surface: var(--ra-bg-app);
+  --mat-sys-surface-container: var(--ra-bg-surface);
+  --mat-sys-surface-container-low: var(--ra-bg-surface);
+  --mat-sys-surface-container-high: var(--ra-bg-elevated);
+  --mat-sys-surface-container-highest: var(--ra-bg-elevated);
+  --mat-sys-on-surface: var(--ra-text-primary);
+  --mat-sys-on-surface-variant: var(--ra-text-secondary);
+  --mat-sys-outline: var(--ra-border-default);
+  --mat-sys-outline-variant: var(--ra-border-subtle);
+  --mat-sys-primary: var(--ra-act);
+  --mat-sys-on-primary: var(--ra-on-act);
+  --mat-sys-error: var(--ra-danger);
+  --mat-sys-body-medium-font: var(--ra-font-ui);
+}

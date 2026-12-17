@@ -1,0 +1,75 @@
+@use 'primitives' as p;
+
+// Layer 2: light theme tokens. Light is the default (it is the canvas the product
+// was designed in), so this block applies to a bare :root as well as the stamp.
+// Every token here must also exist in _theme-dark.scss (npm run tokens:check).
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --ra-bg-app: #{p.$paper};
+  --ra-bg-surface: #{p.$white};
+  --ra-bg-elevated: #{p.$white};
+  --ra-bg-muted: #{p.$paper-2};
+  --ra-bg-soft: #{p.$paper-3};
+  --ra-bg-hover: rgba(23, 24, 28, 0.04);
+  --ra-bg-selected: #{p.$lime-tint};
+  --ra-bg-skeleton: #{p.$paper-2};
+  --ra-bg-panel: #{p.$ink};
+
+  --ra-border-subtle: #{p.$line-soft};
+  --ra-border-default: #{p.$line};
+  --ra-border-strong: #{p.$ink};
+
+  --ra-text-primary: #{p.$ink};
+  --ra-text-secondary: #{p.$ink-2};
+  --ra-text-tertiary: #{p.$ink-3};
+  --ra-text-disabled: rgba(23, 24, 28, 0.35);
+  --ra-text-inverse: #{p.$white};
+  --ra-text-link: #{p.$blue};
+
+  --ra-act: #{p.$ink}; // primary button fill
+  --ra-act-hover: #2a2c33;
+  --ra-on-act: #{p.$white};
+
+  --ra-lime: #{p.$lime};
+  --ra-on-lime: #{p.$lime-ink};
+  --ra-lime-tint: #{p.$lime-tint};
+  --ra-orange: #{p.$orange};
+
+  --ra-danger: #{p.$red};
+  --ra-danger-tint: #{p.$red-tint};
+  --ra-warning: #{p.$amber};
+  --ra-warning-tint: #{p.$amber-tint};
+  --ra-gold: #{p.$gold};
+  --ra-gold-tint: #{p.$gold-tint};
+  --ra-success: #{p.$green};
+  --ra-success-mid: #{p.$green-mid};
+  --ra-success-soft: #{p.$green-soft};
+  --ra-success-tint: #{p.$green-tint};
+  --ra-info: #{p.$blue};
+  --ra-info-tint: #{p.$blue-tint};
+
+  --ra-pastel-1: #{p.$pastel-1};
+  --ra-pastel-2: #{p.$pastel-2};
+  --ra-pastel-3: #{p.$pastel-3};
+  --ra-pastel-4: #{p.$pastel-4};
+  --ra-pastel-5: #{p.$pastel-5};
+  --ra-pastel-6: #{p.$pastel-6};
+  --ra-on-pastel: #{p.$ink};
+
+  --ra-focus: #{p.$blue};
+  --ra-focus-ring: 0 0 0 3px rgba(47, 95, 208, 0.25);
+
+  --ra-shadow-card: none;
+  --ra-shadow-popover: 0 16px 40px rgba(23, 24, 28, 0.14);
+
+  // Sidebar ink (the sidebar is charcoal in both themes)
+  --ra-nav-text: rgba(255, 255, 255, 0.62);
+  --ra-nav-text-strong: #{p.$white};
+  --ra-nav-label: rgba(255, 255, 255, 0.45);
+  --ra-nav-muted: rgba(255, 255, 255, 0.5);
+  --ra-nav-active-bg: rgba(255, 255, 255, 0.09);
+  --ra-nav-box-bg: rgba(255, 255, 255, 0.04);
+  --ra-nav-border: rgba(255, 255, 255, 0.12);
+}

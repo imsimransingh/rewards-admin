@@ -9,7 +9,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "tokens:check": "node scripts/tokens-check.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
